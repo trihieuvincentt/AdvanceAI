@@ -1,0 +1,191 @@
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#f5f7fb" />
+    <meta
+      name="description"
+      content="Giao diện phân tích ảnh Fashion-MNIST bằng Autoencoder."
+    />
+    <title>AdvanceAI — Phân tích ảnh</title>
+    <link rel="stylesheet" href="./style.css" />
+    <script defer src="./app.js"></script>
+  </head>
+  <body>
+    <div class="app-shell">
+      <aside class="sidebar">
+        <a class="brand" href="./" aria-label="AdvanceAI, trang chủ">
+          <span class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 32 32" fill="none">
+              <path d="M16 3 28 9.5v13L16 29 4 22.5v-13L16 3Z" />
+              <path d="m10 17 4 4 8-9" />
+            </svg>
+          </span>
+          <span>Advance<span>AI</span></span>
+        </a>
+
+        <div class="sidebar-label">WORKSPACE</div>
+        <a class="nav-item active" href="#analysis">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <rect x="3" y="3" width="8" height="8" rx="2" />
+            <rect x="13" y="3" width="8" height="5" rx="2" />
+            <rect x="13" y="10" width="8" height="11" rx="2" />
+            <rect x="3" y="13" width="8" height="8" rx="2" />
+          </svg>
+          <span>Phân tích ảnh</span>
+        </a>
+
+        <div class="sidebar-note">
+          <span class="note-icon" aria-hidden="true">i</span>
+          <p>Mô hình được huấn luyện trên ảnh Sneaker của Fashion-MNIST.</p>
+        </div>
+
+        <div class="sidebar-bottom">
+          <div class="service-indicator">
+            <span class="status-dot"></span>
+            <span id="service-status">Đang chờ ảnh</span>
+          </div>
+          <div class="user-profile">
+            <span class="avatar">A</span>
+            <span><strong>AdvanceAI</strong><small>Vision workspace</small></span>
+            <span class="profile-menu" aria-hidden="true">···</span>
+          </div>
+        </div>
+      </aside>
+
+      <main class="main-content" id="analysis">
+        <header class="topbar">
+          <div class="breadcrumb"><span>Workspace</span><span>/</span><strong>Phân tích ảnh</strong></div>
+          <div class="topbar-right">
+            <span class="topbar-label">ANOMALY DETECTION</span>
+            <span class="topbar-mark" aria-hidden="true">✦</span>
+          </div>
+        </header>
+
+        <div class="page-content">
+          <section class="intro">
+            <div class="eyebrow"><span></span> COMPUTER VISION · FASHION-MNIST</div>
+            <h1>Hiểu bức ảnh của bạn<br /><span>qua góc nhìn AI.</span></h1>
+            <p>
+              Tải ảnh lên để so sánh với mẫu Sneaker mà Autoencoder đã học.
+              Hệ thống sẽ tái tạo ảnh và đánh giá sai số để tìm dấu hiệu bất thường.
+            </p>
+          </section>
+
+          <section class="workspace-grid" aria-label="Khu vực phân tích">
+            <article class="panel upload-panel">
+              <div class="panel-heading">
+                <div>
+                  <span class="step-label">BƯỚC 01</span>
+                  <h2>Chọn ảnh đầu vào</h2>
+                </div>
+                <span class="panel-icon upload-icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24"><path d="M12 16V4m0 0L7 9m5-5 5 5" /><path d="M5 14v5a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-5" /></svg>
+                </span>
+              </div>
+
+              <label class="dropzone" id="dropzone" for="image-input" tabindex="0">
+                <input id="image-input" type="file" accept="image/png,image/jpeg" hidden />
+                <span class="dropzone-icon" aria-hidden="true">
+                  <svg viewBox="0 0 40 40" fill="none">
+                    <rect x="5" y="7" width="30" height="26" rx="5" />
+                    <circle cx="15" cy="16" r="3" />
+                    <path d="m7 29 9-8 6 5 4-4 7 6" />
+                  </svg>
+                </span>
+                <strong>Kéo thả ảnh vào đây</strong>
+                <span class="dropzone-sub">hoặc <span class="browse-link">chọn từ thiết bị</span></span>
+                <span class="file-hint">PNG hoặc JPG · tối đa 10 MB</span>
+              </label>
+
+              <div class="selected-file" id="selected-file" hidden>
+                <img id="image-preview" alt="Ảnh đầu vào đã chọn" />
+                <div class="file-details">
+                  <strong id="file-name"></strong>
+                  <span id="file-size"></span>
+                  <span class="file-ready"><span></span> Sẵn sàng phân tích</span>
+                </div>
+                <button class="remove-file" id="remove-file" type="button" aria-label="Bỏ ảnh đã chọn">×</button>
+              </div>
+
+              <div class="field-group">
+                <label for="model-select">Mô hình Autoencoder</label>
+                <div class="select-wrap">
+                  <select id="model-select">
+                    <option value="ae_latent16">AE-small (latent 16)</option>
+                    <option value="ae_latent64">AE-large (latent 64)</option>
+                  </select>
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 10 5 5 5-5" /></svg>
+                </div>
+                <span class="field-help">Ngưỡng đánh giá cố định: <strong>P95</strong></span>
+              </div>
+
+              <button class="analyze-button" id="analyze-button" type="button" disabled>
+                <span id="analyze-label">Phân tích ảnh</span>
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6" /></svg>
+              </button>
+              <p class="privacy-note">
+                <svg viewBox="0 0 16 16" aria-hidden="true"><rect x="3" y="7" width="10" height="7" rx="2" /><path d="M5.5 7V5a2.5 2.5 0 0 1 5 0v2" /></svg>
+                Ảnh chỉ được dùng cho phiên phân tích này.
+              </p>
+            </article>
+
+            <article class="panel results-panel" aria-live="polite">
+              <div class="panel-heading result-heading">
+                <div>
+                  <span class="step-label">BƯỚC 02</span>
+                  <h2>Kết quả phân tích</h2>
+                </div>
+                <span class="result-badge" id="result-badge">ĐANG CHỜ</span>
+              </div>
+
+              <div class="empty-result" id="empty-result">
+                <div class="empty-art" aria-hidden="true">
+                  <span class="orbit orbit-one"></span>
+                  <span class="orbit orbit-two"></span>
+                  <span class="orbit-core"><svg viewBox="0 0 32 32"><path d="M16 4 28 10v12l-12 6L4 22V10l12-6Z" /><path d="M10 17h12m-6-6v12" /></svg></span>
+                  <span class="spark spark-one">✦</span><span class="spark spark-two">✧</span>
+                </div>
+                <h3>Sẵn sàng khám phá</h3>
+                <p>Chọn một ảnh để xem điểm bất thường và ảnh tái tạo từ mô hình.</p>
+              </div>
+
+              <div class="analysis-result" id="analysis-result" hidden>
+                <div class="verdict-card" id="verdict-card">
+                  <span class="verdict-icon" id="verdict-icon" aria-hidden="true"></span>
+                  <div><span class="verdict-caption">ĐÁNH GIÁ CỦA MÔ HÌNH</span><strong id="verdict-text"></strong></div>
+                </div>
+                <div class="metric-grid">
+                  <div class="metric-card"><span>Reconstruction error</span><strong id="error-value">—</strong><small>MSE của ảnh đầu vào</small></div>
+                  <div class="metric-card"><span>Ngưỡng P95</span><strong id="threshold-value">—</strong><small>Ngưỡng phát hiện</small></div>
+                </div>
+                <div class="reconstruction-block" id="reconstruction-block" hidden>
+                  <div class="reconstruction-heading"><span>ẢNH TÁI TẠO</span><span>Đầu vào · Mô hình</span></div>
+                  <div class="reconstruction-images">
+                    <img id="result-original" alt="Ảnh đầu vào đã xử lý" />
+                    <img id="result-reconstruction" alt="Ảnh được Autoencoder tái tạo" />
+                  </div>
+                </div>
+              </div>
+
+              <div class="error-message" id="error-message" role="alert" hidden></div>
+            </article>
+          </section>
+
+          <section class="how-it-works">
+            <div class="how-heading"><span class="step-label">QUY TRÌNH</span><span class="how-line"></span><span class="how-caption">Từ ảnh đến kết quả</span></div>
+            <div class="steps-grid">
+              <div class="process-step"><span class="step-number">01</span><div><strong>Tiền xử lý</strong><p>Chuyển ảnh sang grayscale và thu nhỏ về 28 × 28.</p></div></div>
+              <div class="process-step"><span class="step-number">02</span><div><strong>Tái tạo ảnh</strong><p>Autoencoder tái tạo ảnh dựa trên những gì đã học.</p></div></div>
+              <div class="process-step"><span class="step-number">03</span><div><strong>Đánh giá sai số</strong><p>So sánh MSE với ngưỡng P95 để phát hiện bất thường.</p></div></div>
+            </div>
+            <p class="caution-note"><span aria-hidden="true">✳</span> Mô hình được huấn luyện trên ảnh Sneaker 28 × 28. Ảnh khác loại hoặc có bố cục khác biệt có thể được đánh dấu bất thường.</p>
+          </section>
+
+          <footer class="page-footer"><span>ADVANCEAI <span class="footer-dot">·</span> VISION LAB</span><span>Autoencoder anomaly detection</span></footer>
+        </div>
+      </main>
+    </div>
+  </body>
+</html>

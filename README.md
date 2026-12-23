@@ -77,16 +77,20 @@ uv run python src\visualize.py
 
 Figures are written to `outputs/figures/`.
 
-## Run the interactive demo
+## Run the web interface
 
-Start the Streamlit app from the project root:
+Serve the static interface from the project root:
 
 ```powershell
-uv run streamlit run app\streamlit_app.py
+py -m http.server 8000 --directory app
 ```
 
-Upload a PNG/JPG, select a trained model, and click **Phân tích ảnh**. The app
-converts the image to grayscale, resizes it to 28×28, then displays the
-reconstruction, MSE anomaly score, saved P95 threshold, and prediction.
-Predictions on arbitrary uploaded images should be interpreted cautiously:
-the model was trained only on Fashion-MNIST Sneaker images.
+Then open `http://localhost:8000`. The interface supports image selection and
+preview. To run model inference, connect a web API at `/api/analyze` that accepts
+multipart fields `image`, `model`, and `threshold`, and returns JSON containing
+`prediction` (`normal` or `anomaly`), `reconstruction_error`, and `threshold`.
+The repository does not currently include this web API, so analysis requests
+will report a connection error until one is provided.
+
+The model was trained only on Fashion-MNIST Sneaker images. Predictions on
+arbitrary uploaded images should be interpreted cautiously.
