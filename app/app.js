@@ -148,7 +148,7 @@
     } catch (error) {
       showError(
         `Không thể hoàn tất phân tích: ${error.message} ` +
-        "Hãy kiểm tra dịch vụ API tại /api/analyze đã được khởi chạy chưa.",
+        "Kiểm tra API hoặc tệp mô hình/ngưỡng trong thư mục outputs.",
       );
       serviceStatus.textContent = "Không kết nối được API";
       serviceStatus.parentElement.dataset.state = "error";

@@ -79,18 +79,17 @@ Figures are written to `outputs/figures/`.
 
 ## Run the web interface
 
-Serve the static interface from the project root:
+Start the web app and model API from the project root:
 
 ```powershell
-py -m http.server 8000 --directory app
+uv run uvicorn autoencoder_anomaly_detection.web:app --app-dir src --host 127.0.0.1 --port 8000
 ```
 
-Then open `http://localhost:8000`. The interface supports image selection and
-preview. To run model inference, connect a web API at `/api/analyze` that accepts
-multipart fields `image`, `model`, and `threshold`, and returns JSON containing
-`prediction` (`normal` or `anomaly`), `reconstruction_error`, and `threshold`.
-The repository does not currently include this web API, so analysis requests
-will report a connection error until one is provided.
+Then open `http://localhost:8000`. Upload a PNG/JPG, select an Autoencoder, and
+click **Phân tích ảnh**. The API converts the image to grayscale at 28×28,
+compares its reconstruction error with that model's saved P95 threshold, and
+displays the prediction and reconstructed image. Stop the server with
+**Ctrl+C** in the terminal.
 
 The model was trained only on Fashion-MNIST Sneaker images. Predictions on
 arbitrary uploaded images should be interpreted cautiously.
